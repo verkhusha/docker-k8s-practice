@@ -1,0 +1,29 @@
+# локальна перевірка без MongoDB Atlas: своя база в контейнері
+version: "3"
+services:
+  mongodb:
+    image: 'mongo:5'
+  auth:
+    build: ./auth-api
+    ports:
+      - '8000:3000'
+    environment:
+      TOKEN_KEY: 'shouldbeverysecure'
+  users:
+    build: ./users-api
+    ports:
+      - '8080:3000'
+    environment:
+      MONGODB_CONNECTION_URI: 'mongodb://mongodb:27017/users'
+      AUTH_API_ADDRESS: 'auth:3000'
+    depends_on:
+      - mongodb
+  tasks:
+    build: ./tasks-api
+    ports:
+      - '3000:3000'
+    environment:
+      MONGODB_CONNECTION_URI: 'mongodb://mongodb:27017/users'
+      AUTH_API_ADDRESS: 'auth:3000'
+    depends_on:
+      - mongodb

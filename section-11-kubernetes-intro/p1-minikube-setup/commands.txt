@@ -1,0 +1,9 @@
+# запуск кластера, драйвер docker (віртуалка не потрібна)
+minikube start --driver=docker
+
+minikube status
+kubectl get nodes
+kubectl get pods -A
+
+# веб-інтерфейс кластера, відкривається в браузері
+minikube dashboard

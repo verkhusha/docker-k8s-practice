@@ -1,0 +1,8 @@
+docker build -t mynpm .
+
+# bind mount поточної папки, щоб package.json з'явився у мене на диску
+docker run -it -v "$(pwd)":/app mynpm init
+docker run -it -v "$(pwd)":/app mynpm install express --save
+
+# на linux файли створюються від root, тому потім:
+sudo chown -R $USER:$USER .

@@ -1,0 +1,72 @@
+# замість AWS EFS використовую hostPath всередині minikube
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: users-pv
+spec:
+  capacity:
+    storage: 1Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: standard
+  hostPath:
+    path: /data/users
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: users-pvc
+spec:
+  volumeName: users-pv
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: standard
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: users-service
+spec:
+  selector:
+    app: users
+  type: LoadBalancer
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: users-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: users
+  template:
+    metadata:
+      labels:
+        app: users
+    spec:
+      containers:
+        - name: users-api
+          image: kub-dep-users:1
+          imagePullPolicy: Never
+          env:
+            - name: MONGODB_CONNECTION_URI
+              value: 'mongodb://mongodb-service.default:27017/users'
+            - name: AUTH_API_ADDRESS
+              value: 'auth-service.default:3000'
+          volumeMounts:
+            - name: users-vol
+              mountPath: /app/users
+      volumes:
+        - name: users-vol
+          persistentVolumeClaim: 
+            claimName: users-pvc

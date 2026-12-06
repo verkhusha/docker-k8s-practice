@@ -1,0 +1,7 @@
+# docker compose up тут не підходить, бо треба передати команду
+# --rm щоб контейнер видалився після виконання
+docker compose run --rm npm init
+docker compose run --rm npm install express --save
+
+ls
+sudo chown -R $USER:$USER .

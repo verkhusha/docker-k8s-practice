@@ -1,0 +1,14 @@
+# запускаю звичайний node контейнер у фоні (-it щоб не завершився одразу)
+docker run -it -d --name node-test node
+
+# виконую команду всередині запущеного контейнера
+docker exec -it node-test npm init
+
+# можна і просто подивитись версію
+docker exec node-test node -v
+
+# перевизначаю CMD - контейнер одразу виконує npm init і зупиняється
+docker run -it node npm init
+
+docker stop node-test
+docker rm node-test

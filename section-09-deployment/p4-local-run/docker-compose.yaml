@@ -1,0 +1,30 @@
+# Локальний запуск замість AWS ECS + MongoDB Atlas
+# (акаунту AWS немає, тому все піднімаю у себе через docker compose)
+version: '3.8'
+services:
+  mongodb:
+    image: 'mongo:5'
+    volumes:
+      - data:/data/db
+    env_file:
+      - ./env/mongo.env
+  backend:
+    build: ./backend
+    ports:
+      - '80:80'
+    env_file:
+      - ./env/backend.env
+    depends_on:
+      - mongodb
+  frontend:
+    # production збірка: multi-stage Dockerfile.prod (node -> nginx)
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    ports:
+      - '3000:80'
+    depends_on:
+      - backend
+
+volumes:
+  data:
